@@ -1,0 +1,139 @@
+<!-- Combined Modern Gensyn-Inspired Docs Portal -->
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gensyn Docs Portal</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif}
+    body{background:#0b0f12;color:#e5e5e5;display:flex;flex-direction:column;align-items:center;padding:40px}
+    h1{font-size:2.3rem;margin-bottom:10px;background:linear-gradient(90deg,#00ffa6,#00d1ff,#b300ff);-webkit-background-clip:text;color:transparent}
+    p.subtitle{opacity:0.65;margin-bottom:30px}
+    .search-box{width:100%;max-width:700px;margin-bottom:25px}
+    .search-box input{width:100%;padding:14px;border:none;border-radius:10px;font-size:1rem;background:#14181d;color:white;outline:none}
+
+```
+#open-all{margin-bottom:25px;padding:12px 22px;background:#00ffa6;border:none;font-weight:bold;border-radius:10px;cursor:pointer;color:#000;transition:0.3s}
+#open-all:hover{transform:scale(1.05)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;width:100%;max-width:1100px;margin-top:10px}
+.card{background:#14181d;padding:22px;border-radius:14px;cursor:pointer;transition:0.3s;border:1px solid #1f242a}
+.card:hover{transform:translateY(-4px);box-shadow:0 0 14px #00d1ff44}
+.card h3{margin-bottom:10px;font-size:1.2rem}
+.card p{opacity:0.7;font-size:0.9rem;margin-bottom:15px}
+
+.meta{display:flex;justify-content:space-between;align-items:center}
+.tag{background:#00d1ff22;padding:6px 12px;border-radius:20px;font-size:0.8rem;border:1px solid #00d1ff33}
+.small-btn{padding:6px 12px;border:none;border-radius:8px;background:#00ffa6;color:#000;font-weight:bold;cursor:pointer;font-size:0.8rem}
+.small-btn:hover{transform:scale(1.08)}
+```
+
+  </style>
+</head>
+
+<body>
+  <h1>Gensyn Docs Portal</h1>
+  <p class="subtitle">Access official Gensyn research papers, blog posts, and announcements</p>
+
+  <div class="search-box">
+    <input id="search" type="text" placeholder="Search documents..." />
+  </div>
+
+<button id="open-all">Open Top 5</button>
+
+  <section id="cards" class="cards"></section>
+
+<script>
+const docs = [
+  { title: 'codeAssist', url: 'https://blog.gensyn.ai/introducing-codeassist/', tag: 'blog'},
+  { title: 'SAPO', url: 'https://blog.gensyn.ai/sapo-efficient-lm-post-training-with-collective-rl/', tag: 'blog'},
+  { title: 'Judge', url: 'https://blog.gensyn.ai/introducing-judge/', tag: 'blog'},
+  { title: 'Rl Swarm', url: 'https://www.gensyn.ai/articles/rl-swarm', tag: 'article'},
+  { title: 'Verde', url: 'https://www.gensyn.ai/articles/verde', tag: 'article'},
+  { title: 'Checkfree', url: 'https://www.gensyn.ai/articles/checkfree', tag: 'article'},
+  { title: 'NoLoCo', url: 'https://www.gensyn.ai/articles/noloco', tag: 'article'},
+  { title: 'SkipPipe', url: 'https://www.gensyn.ai/articles/skip-pipe', tag: 'article'},
+  { title: 'Diverse expert ensembles', url: 'https://www.gensyn.ai/articles/diverse-expert-ensembles', tag: 'article'},
+  { title: 'Testnet', url: 'https://www.gensyn.ai/testnet', tag: 'testnet'},
+];
+
+const cardsEl = document.getElementById('cards');
+const searchEl = document.getElementById('search');
+const openAllBtn = document.getElementById('open-all');
+
+function makeCard(doc){
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.tabIndex = 0;
+  el.innerHTML = `
+    <h3>${doc.title}</h3>
+    <p>Open the official document or announcement on Gensyn's site.</p>
+    <div class="meta">
+      <div class="tag">${doc.tag}</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="small-btn open">Open</button>
+        <button class="small-btn copy">Copy</button>
+      </div>
+    </div>
+  `;
+
+  el.querySelector('.open').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    window.open(doc.url, '_blank', 'noopener');
+  });
+
+  el.querySelector('.copy').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    navigator.clipboard.writeText(doc.url).then(()=>{
+      const t = e.currentTarget;
+      t.textContent = 'Copied';
+      setTimeout(()=>t.textContent='Copy',900);
+    });
+  });
+
+  el.addEventListener('click', ()=>window.open(doc.url,'_blank','noopener'));
+  el.addEventListener('keydown', (ev)=>{ if(ev.key==='Enter'){ window.open(doc.url,'_blank','noopener') } });
+
+  return el;
+}
+
+function render(list){
+  cardsEl.innerHTML='';
+  list.forEach(d=>cardsEl.appendChild(makeCard(d)));
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+
+shuffle(docs);
+render(docs);
+
+searchEl.addEventListener('input', ()=>{
+  const q = searchEl.value.trim().toLowerCase();
+  if(!q) return render(docs);
+  const filtered = docs.filter(d=>
+    d.title.toLowerCase().includes(q) ||
+    d.tag.toLowerCase().includes(q)
+  );
+  render(filtered);
+});
+
+openAllBtn.addEventListener('click', ()=>{
+  const visibleCards = Array.from(cardsEl.querySelectorAll('.card'));
+  visibleCards.slice(0,5).forEach(card=>{
+    const title = card.querySelector('h3').textContent;
+    const doc = docs.find(d => d.title === title);
+    if(doc){ window.open(doc.url, '_blank', 'noopener'); }
+  });
+});
+</script>
+
+</body>
+</html>
